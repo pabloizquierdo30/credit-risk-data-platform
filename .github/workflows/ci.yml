@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Lint Python
+        run: ruff check ingestion
+
+      - name: Generate synthetic Freddie Mac-like data
+        run: python -m ingestion.freddie_mac synthetic
+
+      - name: dbt build (models + data tests)
+        working-directory: dbt
+        run: dbt build --profiles-dir .

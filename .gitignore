@@ -221,3 +221,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Project-specific ---
+# Raw and landed data never goes to git (licence terms + size)
+data/*
+!data/README.md
+*.duckdb
+*.duckdb.wal
+
+# dbt artefacts
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+logs/

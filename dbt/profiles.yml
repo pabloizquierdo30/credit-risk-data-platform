@@ -1,0 +1,10 @@
+# Connection profiles. Kept in the repo because the local target has no secrets.
+# Cloud targets (Databricks, Azure SQL) will read credentials from environment
+# variables, never from this file.
+credit_risk:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('CRDP_DUCKDB_PATH', '../data/warehouse.duckdb') }}"
+      threads: 4
