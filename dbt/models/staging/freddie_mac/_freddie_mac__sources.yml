@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: freddie_mac
+    description: >
+      Freddie Mac Single-Family Loan-Level Dataset (sample files). Pipe-delimited
+      text files without header, read straight from the landing folder by DuckDB.
+      Every column is read as text; typing happens in staging. Set CRDP_LANDING_DIR
+      to point to another folder.
+    tables:
+      - name: origination
+        description: One row per loan with its characteristics at origination.
+        meta:
+          external_location: >-
+            read_csv('{{ env_var('CRDP_LANDING_DIR', '../data/landing/freddie_mac') }}/sample_orig_*.txt',
+            delim='|', header=false, all_varchar=true, filename=true)
+
+      - name: monthly_performance
+        description: One row per loan and reporting month (servicing history).
+        meta:
+          external_location: >-
+            read_csv('{{ env_var('CRDP_LANDING_DIR', '../data/landing/freddie_mac') }}/sample_svcg_*.txt',
+            delim='|', header=false, all_varchar=true, filename=true)

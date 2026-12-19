@@ -1,0 +1,29 @@
+[project]
+name = "credit-risk-data-platform"
+version = "0.1.0"
+description = "End-to-end credit risk data platform on public mortgage data (dbt, DuckDB, Databricks, Azure SQL, Dagster)."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=1.1",
+    "dbt-core>=1.10,<2",
+    "dbt-duckdb>=1.9,<2",
+]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.6"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["ingestion*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

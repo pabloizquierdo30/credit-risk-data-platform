@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: stg_freddie_mac__loans
+    description: Loans at origination, typed and cleaned. Grain = one row per loan_id.
+    columns:
+      - name: loan_id
+        description: Freddie Mac loan sequence number.
+        data_tests:
+          - unique
+          - not_null
+      - name: first_payment_date
+        data_tests:
+          - not_null
+      - name: original_upb
+        description: Unpaid principal balance at origination (USD).
+        data_tests:
+          - not_null
+      - name: credit_score
+        description: Borrower FICO at origination; NULL when not available (9999 in the file).
+      - name: original_ltv_pct
+        description: Loan-to-value at origination, in %; NULL when not available.
+      - name: occupancy_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["P", "I", "S"]
+      - name: loan_purpose
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["P", "C", "N", "R"]
+
+  - name: stg_freddie_mac__monthly_performance
+    description: >
+      Monthly servicing history, typed and cleaned.
+      Grain = one row per loan_id and reporting_month (tested in
+      tests/assert_monthly_performance_grain.sql).
+    columns:
+      - name: loan_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_freddie_mac__loans')
+                field: loan_id
+      - name: reporting_month
+        data_tests:
+          - not_null
+      - name: delinquency_status_code
+        description: "'0' current, 'n' = n months past due, 'RA' = REO acquisition."
+        data_tests:
+          - not_null
+      - name: months_past_due
+        description: Numeric version of delinquency_status_code; NULL for 'RA'.
+      - name: zero_balance_code
+        description: >
+          Why the balance went to zero: 01 prepaid/matured, 02 third-party sale,
+          03 short sale, 09 REO disposition, 15 note sale, 16 reperforming sale,
+          96 repurchase prior to disposition.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["01", "02", "03", "09", "15", "16", "96"]
